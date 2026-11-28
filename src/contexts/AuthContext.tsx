@@ -61,27 +61,38 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     let mounted = true;
+    let lastLoadedUserId: string | null = null;
 
-    supabase.auth.getSession().then(async ({ data }) => {
-      if (!mounted) return;
-      setSession(data.session);
-      setUser(data.session?.user ?? null);
-      if (data.session?.user) {
-        await loadProfile(data.session.user.id);
+    const syncProfile = (userId: string | null) => {
+      if (!userId) {
+        lastLoadedUserId = null;
+        setProfile(null);
+        return;
       }
-      if (mounted) setLoading(false);
-    });
+      if (lastLoadedUserId === userId) return;
+      lastLoadedUserId = userId;
+      void loadProfile(userId);
+    };
 
-    const { data: listener } = supabase.auth.onAuthStateChange(async (_event, newSession) => {
+    supabase.auth
+      .getSession()
+      .then(({ data }) => {
+        if (!mounted) return;
+        setSession(data.session);
+        setUser(data.session?.user ?? null);
+        setLoading(false);
+        syncProfile(data.session?.user?.id ?? null);
+      })
+      .catch(() => {
+        if (mounted) setLoading(false);
+      });
+
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, newSession) => {
       if (!mounted) return;
       setSession(newSession);
       setUser(newSession?.user ?? null);
-      if (newSession?.user) {
-        await loadProfile(newSession.user.id);
-      } else {
-        setProfile(null);
-      }
       setLoading(false);
+      syncProfile(newSession?.user?.id ?? null);
     });
 
     return () => {
