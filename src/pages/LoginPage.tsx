@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { LogIn } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
+import { AuthShowcase } from '../components/AuthShowcase';
 
 export const LoginPage: React.FC = () => {
   const { user, signIn } = useAuth();
@@ -47,68 +48,72 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="auth-page">
-      <div className="auth-card">
-        <div className="auth-brand">
-          <img src="/aralyn-logo.png" alt="ARALYN Logo" className="auth-logo" />
-          <h1 style={{ margin: 0, fontSize: '1.5rem', color: 'var(--brand-navy)' }}>ARALYN LMS</h1>
-          <p style={{ margin: '4px 0 0', color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
-            Sign in to your student learning portal
+    <div className="auth-split">
+      <AuthShowcase />
+
+      <div className="auth-form-pane">
+        <div className="auth-card">
+          <div className="auth-brand">
+            <img src="/aralyn-logo.png" alt="ARALYN Logo" className="auth-logo" />
+            <h1 style={{ margin: 0, fontSize: '1.55rem', color: 'var(--brand-navy)' }}>Welcome Back</h1>
+            <p style={{ margin: '4px 0 0', color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
+              Sign in to your student learning portal
+            </p>
+          </div>
+
+          {errorMsg && <div className="alert alert-error">{errorMsg}</div>}
+
+          <form onSubmit={handleSubmit} noValidate>
+            <div className="form-group">
+              <label htmlFor="login-email" className="form-label">
+                Email Address
+              </label>
+              <input
+                id="login-email"
+                type="email"
+                className="form-input"
+                placeholder="student@university.edu"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                autoComplete="email"
+                required
+              />
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="login-password" className="form-label">
+                Password
+              </label>
+              <input
+                id="login-password"
+                type="password"
+                className="form-input"
+                placeholder="Enter your password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete="current-password"
+                required
+              />
+            </div>
+
+            <button
+              type="submit"
+              className="btn btn-primary"
+              style={{ width: '100%', marginTop: '8px' }}
+              disabled={submitting}
+            >
+              <LogIn size={18} />
+              <span>{submitting ? 'Signing in...' : 'Sign In'}</span>
+            </button>
+          </form>
+
+          <p style={{ textAlign: 'center', marginTop: '20px', fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
+            Don&apos;t have a student account?{' '}
+            <Link to="/register" style={{ fontWeight: 600 }}>
+              Register here
+            </Link>
           </p>
         </div>
-
-        {errorMsg && <div className="alert alert-error">{errorMsg}</div>}
-
-        <form onSubmit={handleSubmit} noValidate>
-          <div className="form-group">
-            <label htmlFor="login-email" className="form-label">
-              Email Address
-            </label>
-            <input
-              id="login-email"
-              type="email"
-              className="form-input"
-              placeholder="student@university.edu"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              autoComplete="email"
-              required
-            />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="login-password" className="form-label">
-              Password
-            </label>
-            <input
-              id="login-password"
-              type="password"
-              className="form-input"
-              placeholder="Enter your password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete="current-password"
-              required
-            />
-          </div>
-
-          <button
-            type="submit"
-            className="btn btn-primary"
-            style={{ width: '100%', marginTop: '8px' }}
-            disabled={submitting}
-          >
-            <LogIn size={18} />
-            <span>{submitting ? 'Signing in...' : 'Sign In'}</span>
-          </button>
-        </form>
-
-        <p style={{ textAlign: 'center', marginTop: '20px', fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
-          Don&apos;t have a student account?{' '}
-          <Link to="/register" style={{ fontWeight: 600 }}>
-            Register here
-          </Link>
-        </p>
       </div>
     </div>
   );

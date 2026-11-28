@@ -41,15 +41,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [loading, setLoading] = useState<boolean>(true);
 
   const loadProfile = useCallback(async (userId: string) => {
-    const { data, error } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', userId)
-      .maybeSingle();
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', userId)
+        .maybeSingle();
 
-    if (!error && data) {
-      setProfile(data as Profile);
-    } else {
+      if (!error && data) {
+        setProfile(data as Profile);
+      } else {
+        setProfile(null);
+      }
+    } catch {
       setProfile(null);
     }
   }, []);
@@ -61,45 +65,48 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     let mounted = true;
-    let lastLoadedUserId: string | null = null;
 
-    const syncProfile = (userId: string | null) => {
-      if (!userId) {
-        lastLoadedUserId = null;
-        setProfile(null);
-        return;
-      }
-      if (lastLoadedUserId === userId) return;
-      lastLoadedUserId = userId;
-      void loadProfile(userId);
-    };
-
-    supabase.auth
-      .getSession()
-      .then(({ data }) => {
+    (async () => {
+      try {
+        const { data } = await supabase.auth.getSession();
         if (!mounted) return;
         setSession(data.session);
         setUser(data.session?.user ?? null);
-        setLoading(false);
-        syncProfile(data.session?.user?.id ?? null);
-      })
-      .catch(() => {
-        if (mounted) setLoading(false);
-      });
+      } catch {
+        if (!mounted) return;
+        setSession(null);
+        setUser(null);
+      } finally {
+        if (mounted) {
+          setLoading(false);
+        }
+      }
+    })();
 
     const { data: listener } = supabase.auth.onAuthStateChange((_event, newSession) => {
       if (!mounted) return;
       setSession(newSession);
       setUser(newSession?.user ?? null);
       setLoading(false);
-      syncProfile(newSession?.user?.id ?? null);
     });
 
     return () => {
       mounted = false;
       listener.subscription.unsubscribe();
     };
-  }, [loadProfile]);
+  }, []);
+
+  // Load profile asynchronously in a separate effect whenever user.id changes
+  useEffect(() => {
+    if (!isSupabaseConfigured || !user?.id) {
+      setProfile(null);
+      return;
+    }
+    const timer = setTimeout(() => {
+      void loadProfile(user.id);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [user?.id, loadProfile]);
 
   const signIn = async (email: string, password: string) => {
     if (!isSupabaseConfigured) {

@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { UserPlus } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
+import { AuthShowcase } from '../components/AuthShowcase';
 
 export const RegisterPage: React.FC = () => {
   const { user, signUp } = useAuth();
@@ -76,151 +77,155 @@ export const RegisterPage: React.FC = () => {
   };
 
   return (
-    <div className="auth-page">
-      <div className="auth-card" style={{ maxWidth: '500px' }}>
-        <div className="auth-brand">
-          <img src="/aralyn-logo.png" alt="ARALYN Logo" className="auth-logo" />
-          <h1 style={{ margin: 0, fontSize: '1.45rem', color: 'var(--brand-navy)' }}>
-            Create Student Account
-          </h1>
-          <p style={{ margin: '4px 0 0', color: 'var(--text-secondary)', fontSize: '0.88rem' }}>
-            Join ARALYN – Web-Based Learning Management System
-          </p>
-        </div>
+    <div className="auth-split">
+      <AuthShowcase />
 
-        {errorMsg && <div className="alert alert-error">{errorMsg}</div>}
-        {infoMsg && <div className="alert alert-success">{infoMsg}</div>}
-
-        <form onSubmit={handleSubmit} noValidate>
-          <div className="form-group">
-            <label htmlFor="reg-name" className="form-label">
-              Full Name
-            </label>
-            <input
-              id="reg-name"
-              type="text"
-              className="form-input"
-              placeholder="Juan Dela Cruz"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              required
-            />
+      <div className="auth-form-pane">
+        <div className="auth-card" style={{ maxWidth: '500px' }}>
+          <div className="auth-brand">
+            <img src="/aralyn-logo.png" alt="ARALYN Logo" className="auth-logo" />
+            <h1 style={{ margin: 0, fontSize: '1.5rem', color: 'var(--brand-navy)' }}>
+              Create Student Account
+            </h1>
+            <p style={{ margin: '4px 0 0', color: 'var(--text-secondary)', fontSize: '0.88rem' }}>
+              Join ARALYN Learning Management System
+            </p>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+          {errorMsg && <div className="alert alert-error">{errorMsg}</div>}
+          {infoMsg && <div className="alert alert-success">{infoMsg}</div>}
+
+          <form onSubmit={handleSubmit} noValidate>
             <div className="form-group">
-              <label htmlFor="reg-student-no" className="form-label">
-                Student Number
+              <label htmlFor="reg-name" className="form-label">
+                Full Name
               </label>
               <input
-                id="reg-student-no"
+                id="reg-name"
                 type="text"
                 className="form-input"
-                placeholder="2023-00123"
-                value={studentNumber}
-                onChange={(e) => setStudentNumber(e.target.value)}
+                placeholder="Juan Dela Cruz"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                required
               />
             </div>
 
-            <div className="form-group">
-              <label htmlFor="reg-year" className="form-label">
-                Year Level
-              </label>
-              <select
-                id="reg-year"
-                className="form-select"
-                value={yearLevel}
-                onChange={(e) => setYearLevel(Number(e.target.value))}
-              >
-                <option value={1}>1st Year</option>
-                <option value={2}>2nd Year</option>
-                <option value={3}>3rd Year</option>
-                <option value={4}>4th Year</option>
-              </select>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+              <div className="form-group">
+                <label htmlFor="reg-student-no" className="form-label">
+                  Student Number
+                </label>
+                <input
+                  id="reg-student-no"
+                  type="text"
+                  className="form-input"
+                  placeholder="2023-00123"
+                  value={studentNumber}
+                  onChange={(e) => setStudentNumber(e.target.value)}
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="reg-year" className="form-label">
+                  Year Level
+                </label>
+                <select
+                  id="reg-year"
+                  className="form-select"
+                  value={yearLevel}
+                  onChange={(e) => setYearLevel(Number(e.target.value))}
+                >
+                  <option value={1}>1st Year</option>
+                  <option value={2}>2nd Year</option>
+                  <option value={3}>3rd Year</option>
+                  <option value={4}>4th Year</option>
+                </select>
+              </div>
             </div>
-          </div>
 
-          <div className="form-group">
-            <label htmlFor="reg-program" className="form-label">
-              Academic Program
-            </label>
-            <input
-              id="reg-program"
-              type="text"
-              className="form-input"
-              value={program}
-              onChange={(e) => setProgram(e.target.value)}
-              required
-            />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="reg-email" className="form-label">
-              Email Address
-            </label>
-            <input
-              id="reg-email"
-              type="email"
-              className="form-input"
-              placeholder="student@university.edu"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              autoComplete="email"
-              required
-            />
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
             <div className="form-group">
-              <label htmlFor="reg-password" className="form-label">
-                Password
+              <label htmlFor="reg-program" className="form-label">
+                Academic Program
               </label>
               <input
-                id="reg-password"
-                type="password"
+                id="reg-program"
+                type="text"
                 className="form-input"
-                placeholder="Min 8 chars, letter + number"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete="new-password"
+                value={program}
+                onChange={(e) => setProgram(e.target.value)}
                 required
               />
             </div>
 
             <div className="form-group">
-              <label htmlFor="reg-confirm" className="form-label">
-                Confirm Password
+              <label htmlFor="reg-email" className="form-label">
+                Email Address
               </label>
               <input
-                id="reg-confirm"
-                type="password"
+                id="reg-email"
+                type="email"
                 className="form-input"
-                placeholder="Re-enter password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                autoComplete="new-password"
+                placeholder="student@university.edu"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                autoComplete="email"
                 required
               />
             </div>
-          </div>
 
-          <button
-            type="submit"
-            className="btn btn-primary"
-            style={{ width: '100%', marginTop: '8px' }}
-            disabled={submitting}
-          >
-            <UserPlus size={18} />
-            <span>{submitting ? 'Creating Account...' : 'Register'}</span>
-          </button>
-        </form>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+              <div className="form-group">
+                <label htmlFor="reg-password" className="form-label">
+                  Password
+                </label>
+                <input
+                  id="reg-password"
+                  type="password"
+                  className="form-input"
+                  placeholder="Min 8 chars, letter + number"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete="new-password"
+                  required
+                />
+              </div>
 
-        <p style={{ textAlign: 'center', marginTop: '18px', fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
-          Already have an account?{' '}
-          <Link to="/login" style={{ fontWeight: 600 }}>
-            Sign in
-          </Link>
-        </p>
+              <div className="form-group">
+                <label htmlFor="reg-confirm" className="form-label">
+                  Confirm Password
+                </label>
+                <input
+                  id="reg-confirm"
+                  type="password"
+                  className="form-input"
+                  placeholder="Re-enter password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  autoComplete="new-password"
+                  required
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              className="btn btn-primary"
+              style={{ width: '100%', marginTop: '8px' }}
+              disabled={submitting}
+            >
+              <UserPlus size={18} />
+              <span>{submitting ? 'Creating Account...' : 'Register'}</span>
+            </button>
+          </form>
+
+          <p style={{ textAlign: 'center', marginTop: '18px', fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
+            Already have an account?{' '}
+            <Link to="/login" style={{ fontWeight: 600 }}>
+              Sign in
+            </Link>
+          </p>
+        </div>
       </div>
     </div>
   );

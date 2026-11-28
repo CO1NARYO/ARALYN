@@ -55,11 +55,20 @@ export const QuizPage: React.FC = () => {
     };
   }, [quizId, user, showToast]);
 
-  if (loading) return <div className="card">Loading activity...</div>;
+  if (loading) {
+    return (
+      <div className="skeleton-card" style={{ height: '240px' }}>
+        <div className="skeleton skeleton-line sm" />
+        <div className="skeleton skeleton-line lg" />
+        <div className="skeleton skeleton-line" />
+      </div>
+    );
+  }
   if (!quiz) return <div className="card">Activity not found.</div>;
 
   const attemptsRemaining = Math.max(0, quiz.max_attempts - attempts.length);
   const answeredCount = questions.filter((q) => (answers[q.id] ?? '').trim().length > 0).length;
+  const progressPct = questions.length > 0 ? Math.round((answeredCount / questions.length) * 100) : 0;
 
   const handleAnswerChange = (questionId: string, value: string) => {
     setAnswers((prev) => ({ ...prev, [questionId]: value }));
@@ -79,6 +88,13 @@ export const QuizPage: React.FC = () => {
       showToast(err instanceof Error ? err.message : 'Submission failed.', 'error');
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const scrollToQuestion = (questionId: string) => {
+    const el = document.getElementById(`quiz-q-${questionId}`);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   };
 
@@ -192,94 +208,124 @@ export const QuizPage: React.FC = () => {
       )}
 
       {!result && attemptsRemaining > 0 && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-          {questions.map((q, idx) => (
-            <div key={q.id} className="card">
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px', gap: '8px' }}>
-                <span style={{ fontWeight: 700, color: 'var(--brand-navy)' }}>Question {idx + 1}</span>
-                <span className="badge badge-neutral">{q.points} pt</span>
-              </div>
-
-              <p style={{ margin: '0 0 14px', fontWeight: 500, fontSize: '1rem' }}>{q.question_text}</p>
-
-              {(q.question_type === 'multiple_choice' || q.question_type === 'true_false') && (
-                <div>
-                  {(q.question_type === 'true_false' && q.options.length === 0
-                    ? ['True', 'False']
-                    : q.options
-                  ).map((opt) => {
-                    const selected = answers[q.id] === opt;
-                    return (
-                      <label key={opt} className={`quiz-option ${selected ? 'selected' : ''}`}>
-                        <input
-                          type="radio"
-                          name={`question-${q.id}`}
-                          value={opt}
-                          checked={selected}
-                          onChange={() => handleAnswerChange(q.id, opt)}
-                        />
-                        <span>{opt}</span>
-                      </label>
-                    );
-                  })}
-                </div>
-              )}
-
-              {q.question_type === 'identification' && (
-                <div>
-                  <input
-                    type="text"
-                    className="form-input"
-                    placeholder="Type your answer here..."
-                    value={answers[q.id] ?? ''}
-                    onChange={(e) => handleAnswerChange(q.id, e.target.value)}
-                  />
-                  <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '6px' }}>
-                    Leading/trailing spaces and capitalization are ignored automatically.
-                  </div>
-                </div>
-              )}
+        <>
+          <div className="quiz-sticky-bar">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', fontSize: '0.86rem', fontWeight: 600 }}>
+              <span>Quiz Progress</span>
+              <span>
+                {answeredCount} / {questions.length} answered ({progressPct}%)
+              </span>
             </div>
-          ))}
-
-          <div className="card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
-            <div style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
-              Answered <strong>{answeredCount}</strong> of <strong>{questions.length}</strong> questions
+            <div className="progress-track" style={{ height: '7px' }}>
+              <div className="progress-fill" style={{ width: `${progressPct}%` }} />
             </div>
-
-            {!confirming ? (
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => setConfirming(true)}
-                disabled={questions.length === 0}
-              >
-                <Send size={16} />
-                <span>Submit Answers</span>
-              </button>
-            ) : (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-                <span style={{ fontSize: '0.88rem', fontWeight: 600 }}>Confirm final submission?</span>
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  onClick={() => setConfirming(false)}
-                  disabled={submitting}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-primary btn-sm"
-                  onClick={handleSubmit}
-                  disabled={submitting}
-                >
-                  {submitting ? 'Grading...' : 'Yes, Submit Now'}
-                </button>
-              </div>
-            )}
+            <div className="quiz-pill-row">
+              {questions.map((q, idx) => {
+                const isDone = (answers[q.id] ?? '').trim().length > 0;
+                return (
+                  <button
+                    key={q.id}
+                    type="button"
+                    className={`quiz-pill ${isDone ? 'answered' : ''}`}
+                    onClick={() => scrollToQuestion(q.id)}
+                    title={`Jump to Question ${idx + 1}`}
+                  >
+                    {idx + 1}
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            {questions.map((q, idx) => (
+              <div key={q.id} id={`quiz-q-${q.id}`} className="card">
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px', gap: '8px' }}>
+                  <span style={{ fontWeight: 700, color: 'var(--brand-navy)' }}>Question {idx + 1}</span>
+                  <span className="badge badge-neutral">{q.points} pt</span>
+                </div>
+
+                <p style={{ margin: '0 0 14px', fontWeight: 500, fontSize: '1rem' }}>{q.question_text}</p>
+
+                {(q.question_type === 'multiple_choice' || q.question_type === 'true_false') && (
+                  <div>
+                    {(q.question_type === 'true_false' && q.options.length === 0
+                      ? ['True', 'False']
+                      : q.options
+                    ).map((opt) => {
+                      const selected = answers[q.id] === opt;
+                      return (
+                        <label key={opt} className={`quiz-option ${selected ? 'selected' : ''}`}>
+                          <input
+                            type="radio"
+                            name={`question-${q.id}`}
+                            value={opt}
+                            checked={selected}
+                            onChange={() => handleAnswerChange(q.id, opt)}
+                          />
+                          <span>{opt}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {q.question_type === 'identification' && (
+                  <div>
+                    <input
+                      type="text"
+                      className="form-input"
+                      placeholder="Type your answer here..."
+                      value={answers[q.id] ?? ''}
+                      onChange={(e) => handleAnswerChange(q.id, e.target.value)}
+                    />
+                    <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '6px' }}>
+                      Leading/trailing spaces and capitalization are ignored automatically.
+                    </div>
+                  </div>
+                )}
+              </div>
+            ))}
+
+            <div className="card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+              <div style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
+                Answered <strong>{answeredCount}</strong> of <strong>{questions.length}</strong> questions
+              </div>
+
+              {!confirming ? (
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => setConfirming(true)}
+                  disabled={questions.length === 0}
+                >
+                  <Send size={16} />
+                  <span>Submit Answers</span>
+                </button>
+              ) : (
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                  <span style={{ fontSize: '0.88rem', fontWeight: 600 }}>Confirm final submission?</span>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => setConfirming(false)}
+                    disabled={submitting}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    onClick={handleSubmit}
+                    disabled={submitting}
+                  >
+                    {submitting ? 'Grading...' : 'Yes, Submit Now'}
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </>
       )}
     </div>
   );
